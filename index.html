@@ -1283,6 +1283,7 @@ function buildEmailBody(s) {
 <div style="font-size:18px;line-height:24px;font-weight:700;color:${C.ink};">Hi there,</div>
 <div style="font-size:15px;line-height:23px;color:${C.muted};padding-top:6px;">Thank you for choosing ${esc(CONFIG.clinicName)}!</div>
 <div style="font-size:15px;line-height:23px;font-style:italic;color:${C.accentDark};padding-top:2px;">${esc(CONFIG.tagline)}</div>
+${s.items.some(item => item.shipMethod === 'Local courier') ? `<div style="font-size:15px;line-height:23px;color:${C.ink};padding-top:12px;">You will receive an email and/or text with your order status</div>` : ''}
 </td></tr>
 
 ${heading('Patient information')}
