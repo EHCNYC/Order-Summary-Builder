@@ -334,7 +334,7 @@ button{font:inherit}
       </div>
       <div class="field supplies-field"><label class="required-label">Supplies requested</label><select data-f="supplies" required></select></div>
       <div class="field"><label class="required-label">Medication Owed?</label><select data-f="medOwed" required></select></div>
-      <div class="field"><label>Duration (as per your weekly dose)</label><input data-f="duration" class="calc" type="text" readonly placeholder="Calculated from dosing schedule"></div>
+      <div class="field"><label><em>Approximate</em> Duration (as per your weekly dose)</label><input data-f="duration" class="calc" type="text" readonly placeholder="Calculated from dosing schedule"></div>
       <!--<div class="field"><label>Vials (mL) being shipped</label><input data-f="ship" type="number" min="0" placeholder="e.g. 1"></div>
       <div class="field"><label>#mLs OWED</label><input data-f="owed" type="number" min="0" placeholder="0"></div>-->
       <div class="field span-3"><label>Comments<span class="req" hidden aria-hidden="true">*</span></label><input data-f="comments" placeholder="N/A"></div>
@@ -1055,7 +1055,7 @@ function stat(label, value, highlight = false) {
   const background = highlight ? '#fff8d9' : C.stat;
   const border = highlight ? '#eddda3' : C.line;
   return `<td width="33%" valign="top" style="background-color:${background};border:1px solid ${border};border-radius:10px;padding:9px 10px;">
-<div style="font-family:${F};font-size:11px;line-height:14px;font-weight:${highlight ? 700 : 600};color:${highlight ? '#000000' : C.muted};">${esc(label)}</div>
+<div style="font-family:${F};font-size:11px;line-height:14px;font-weight:${highlight ? 700 : 600};color:${highlight ? '#000000' : C.muted};">${label === 'Approximate Duration (as per your weekly dose)' ? '<em>Approximate</em> Duration (as per your weekly dose)' : esc(label)}</div>
 <div style="font-family:${F};font-size:14px;line-height:20px;font-weight:700;color:${C.ink};padding-top:2px;">${esc(value || '-')}</div>
 </td>`;
 }
@@ -1081,7 +1081,7 @@ function itemCard(it) {
   ].filter(([, v]) => v !== '' && v != null);
   // Keep the owed-medication box next to duration, even when earlier details are absent.
   const followupStats = [
-    ['Duration (as per your weekly dose)', it.duration],
+    ['Approximate Duration (as per your weekly dose)', it.duration],
     ['Owed Medication', it.medOwed === 'Yes' ? it.owedMed : '', true]
   ].filter(([, v]) => v !== '' && v != null);
   let rows = '';
