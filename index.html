@@ -915,8 +915,7 @@ function calculateWeeklyDuration(available, administration, frequency, type) {
   const duration = (units / dose) * daysPerDose / 7;
   if (!Number.isFinite(duration)) return '';
   const rounded = Math.round(duration);
-  const prefix = Number.isInteger(duration) ? '' : 'Approximately ';
-  return `${prefix}${new Intl.NumberFormat('en-US').format(rounded)} ${rounded === 1 ? 'week' : 'weeks'}`;
+  return `${new Intl.NumberFormat('en-US').format(rounded)} ${rounded === 1 ? 'week' : 'weeks'}`;
 }
 
 function syncDuration(node) {
