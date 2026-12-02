@@ -321,8 +321,8 @@ button{font:inherit}
     <div class="sub-head first">Product</div>
     <div class="grid">
       <div class="field"><label>Medication / Product <span class="req">*</span></label><select data-f="med" required></select></div>
-      <div class="field"><label class="required-label">Form</label><select data-f="type" required></select></div>
       <div class="field"><label class="prog-label required-label">Program (mL / mg)</label><select data-f="program" required></select></div>
+      <div class="field"><label class="required-label">Form</label><select data-f="type" required></select></div>
       <div class="field admin-field"><label class="required-label">Administration</label><input data-f="admin" placeholder="e.g. 25 units, subcutaneous" required></div>
       <div class="field"><label class="required-label">Frequency</label><select data-f="freq" required></select></div>
       <div class="field wpm-field"><label class="required-label"># of units available</label>
@@ -339,6 +339,7 @@ button{font:inherit}
       <div class="field"><label>#mLs OWED</label><input data-f="owed" type="number" min="0" placeholder="0"></div>-->
       <div class="field span-3"><label>Comments<span class="req" hidden aria-hidden="true">*</span></label><input data-f="comments" placeholder="N/A"></div>
       <div class="field span-3 owed-field" hidden><label style="color: purple;">Owed Medication</label><input data-f="owedMed" placeholder="Describe the medication owed"></div>
+      <div class="field first-shipment-field" hidden><label>#mL's - 1st shipment</label><input data-f="firstShipmentMl" type="number" min="0" step="any" placeholder="e.g. 2"><textarea data-f="shippingSchedule" rows="3" placeholder="Enter the shipping schedule" hidden></textarea></div>
     </div>
 
 </template>
@@ -636,8 +637,21 @@ function setValues(node, data) {
 
 const OWED_MEDICATION_DEFAULT = 'Please contact us at least 7 days prior to your last injection.';
 // The owed-medication detail is conditional; comments are independent of this choice.
+function shipmentLabel(count) {
+  return Number(count) >= 2 ? 'Shipping Schedule' : "#mL's - 1st shipment";
+}
+function syncShipmentLabel(node) {
+  const count = $('[data-f=shipments]', node).value;
+  const isSchedule = Number(count) >= 2;
+  $('.first-shipment-field label', node).textContent = shipmentLabel(count);
+  $('[data-f=firstShipmentMl]', node).hidden = isSchedule;
+  $('[data-f=shippingSchedule]', node).hidden = !isSchedule;
+}
 function syncOwed(node) {
-  $('.owed-field', node).hidden = $('[data-f=medOwed]', node).value !== 'Yes';
+  const isOwed = $('[data-f=medOwed]', node).value === 'Yes';
+  $('.owed-field', node).hidden = !isOwed;
+  $('.first-shipment-field', node).hidden = !isOwed;
+  syncShipmentLabel(node);
 }
 
 function addItem(data = {}) {
@@ -1050,12 +1064,12 @@ function statusPill(label) {
   return `<span style="display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:999px;background-color:${st.bg};font-family:${F};font-size:13px;line-height:19px;font-weight:700;color:${st.fg};">${esc(label)}</span>`;
 }
 
-function stat(label, value, highlight = false) {
+function stat(label, value, highlight = false, textColor = '') {
   const background = highlight ? '#fff8d9' : C.stat;
   const border = highlight ? '#eddda3' : C.line;
-  return `<td width="33%" valign="top" style="background-color:${background};border:1px solid ${border};border-radius:10px;padding:9px 10px;">
-<div style="font-family:${F};font-size:11px;line-height:14px;font-weight:${highlight ? 700 : 600};color:${highlight ? '#000000' : C.muted};">${label === 'Approximate Duration (as per your weekly dose)' ? '<em>Approximate</em> Duration (as per your weekly dose)' : esc(label)}</div>
-<div style="font-family:${F};font-size:14px;line-height:20px;font-weight:700;color:${C.ink};padding-top:2px;">${esc(value || '-')}</div>
+  return `<td width="33%" valign="top" style="width:33.333%;background-color:${background};border:1px solid ${border};border-radius:10px;padding:9px 10px;word-break:break-word;overflow-wrap:anywhere;">
+<div style="font-family:${F};font-size:11px;line-height:14px;font-weight:${highlight ? 700 : 600};color:${textColor || (highlight ? '#000000' : C.muted)};">${label === 'Approximate Duration (as per your weekly dose)' ? '<em>Approximate</em> Duration (as per your weekly dose)' : esc(label)}</div>
+<div style="font-family:${F};font-size:${label === 'Owed Medication' ? 12 : 14}px;line-height:${label === 'Owed Medication' ? 17 : 20}px;font-weight:700;color:${textColor || C.ink};padding-top:2px;">${label === 'Shipping Schedule' ? nl2br(value || '-') : esc(value || '-')}</div>
 </td>`;
 }
 
@@ -1071,23 +1085,24 @@ function itemCard(it) {
   const stats = [
     // row 1: Program | Units available | Supplies requested
     ['Program', (it.program || '').replace(/-/g, '\u2011')], // non-breaking hyphen keeps "2mL-20mg" on one line
+    [shipmentLabel(it.shipments), it.medOwed === 'Yes' ? (Number(it.shipments) >= 2 ? (it.shippingSchedule || '—') : (it.firstShipmentMl ? `${it.firstShipmentMl} mL` : '—')) : '', true, '#67417c'],
     ['Units available', inj ? it.weeksPerMl : ''],
     ['Supplies requested', it.supplies],
     // row 2: Administration | Frequency | No. of shipments
     ['Administration', it.admin],
-    ['Frequency', it.freq],
-    ['No. of shipments', it.shipments]
+    ['Frequency', it.freq]
   ].filter(([, v]) => v !== '' && v != null);
   // Keep the owed-medication box next to duration, even when earlier details are absent.
   const followupStats = [
+    ['No. of shipments', it.shipments],
     ['Approximate Duration (as per your weekly dose)', it.duration],
     ['Owed Medication', it.medOwed === 'Yes' ? it.owedMed : '', true]
   ].filter(([, v]) => v !== '' && v != null);
   let rows = '';
-  [stats, followupStats].forEach(group => {
+  [stats.concat(followupStats)].forEach(group => {
     for (let i = 0; i < group.length; i += 3) {
       const chunk = group.slice(i, i + 3);
-      let cells = chunk.map(([l, v, highlighted]) => stat(l, v, highlighted)).join('');
+      let cells = chunk.map(([l, v, highlighted, textColor]) => stat(l, v, highlighted, textColor)).join('');
       for (let j = chunk.length; j < 3; j++) cells += '<td width="33%" style="font-size:0;line-height:0;">&nbsp;</td>';
       rows += `<tr>${cells}</tr>`;
     }
@@ -1109,7 +1124,7 @@ ${orderTotal ? `<td valign="top" align="right" style="padding-left:12px;white-sp
 </td>` : ''}
 </tr></table>
 </td></tr>
-<tr><td style="padding:2px 10px ${notes ? 4 : 10}px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="border-collapse:separate;">${rows}</table></td></tr>
+<tr><td style="padding:2px 10px ${notes ? 4 : 10}px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="width:100%;table-layout:fixed;border-collapse:separate;">${rows}</table></td></tr>
 ${notes}${notes ? spacer(4) : ''}
 </table>`;
 }
@@ -1158,7 +1173,7 @@ ${miniLabel('Shipping')}
 ${kvPanel([
   ['Pharmacy', it.pharmacy],
   ['Shipping method', it.shipMethod],
-  ['Tracking your order', it.shipMethod === 'Local courier' ? '' : `<span style="font-weight:400;color:${C.muted};">A ${carrier} tracking # will be emailed and/or texted to you once fulfillment has completed.</span>`, true]
+  ['📦 Tracking your order', it.shipMethod === 'Local courier' ? '' : `<span style="font-weight:400;color:${C.muted};">A ${carrier} tracking # will be emailed and/or texted to you once fulfillment has completed.</span>`, true]
 ])}`;
 }
 
@@ -1536,6 +1551,7 @@ formCol.addEventListener('input', e => {
   const f = e.target.closest('.field');
   if (f) f.classList.remove('invalid');
   if (e.target.dataset.f === 'comments') syncOrderStatus(e.target.closest('.item'));
+  if (e.target.dataset.f === 'shipments') syncShipmentLabel(e.target.closest('.item'));
   render();
 });
 formCol.addEventListener('change', e => {
