@@ -246,6 +246,7 @@ button{font:inherit}
         <div class="field span-3"><label>Semaglutide Flex-Dose Patient Guide</label><input data-k="semaFlexGuideUrl" type="url" data-default="semaFlexGuideUrl" placeholder="https://"></div>
         <div class="field span-3"><label>Tirzepatide Flex-Dose Patient Guide</label><input data-k="tirzFlexGuideUrl" type="url" data-default="tirzFlexGuideUrl" placeholder="https://"></div>
         <div class="field span-3"><label>Sermorelin Patient Guide</label><input data-k="sermorelinGuideUrl" type="url" data-default="sermorelinGuideUrl" placeholder="https://"></div>
+        <div class="field span-3"><label>NAD+ Patient Guide</label><input data-k="nadGuideUrl" type="url" data-default="nadGuideUrl" placeholder="https://"></div>
       </div>
       <div id="extraLinks"></div>
       <button type="button" class="btn btn-add" id="addLink" style="margin-top:16px">
@@ -380,6 +381,7 @@ const CONFIG = {
   semaFlexGuideUrl: 'https://canva.link/semaglutide-flex-dose-guide',
   tirzFlexGuideUrl: 'https://canva.link/tirzepatide-flex-dose-guide',
   sermorelinGuideUrl: 'https://canva.link/ehcnyc-sermorelin',
+  nadGuideUrl: 'https://canva.link/nad-patient-guide',
   processingTime: 'Up to 10 business days',
   catalog: [
     { group: 'Weight loss', items: [
@@ -545,7 +547,8 @@ const DEFAULT_LINKS = [
   ['semaGlyGuideUrl', 'Semaglutide/Glycine/B12 Patient Guide'],
   ['semaFlexGuideUrl', 'Semaglutide Flex-Dose Patient Guide'],
   ['tirzFlexGuideUrl', 'Tirzepatide Flex-Dose Patient Guide'],
-  ['sermorelinGuideUrl', 'Sermorelin Patient Guide']
+  ['sermorelinGuideUrl', 'Sermorelin Patient Guide'],
+  ['nadGuideUrl', 'NAD+ Patient Guide']
 ];
 function setLinkVisibility(toggle, visible) {
   toggle.setAttribute('aria-pressed', String(visible));
