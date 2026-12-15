@@ -394,10 +394,10 @@ const CONFIG = {
       { name: 'Compounded Tirzepatide Flex-Dose Forte', form: 'Injectable', programs: ['4mL-60mg'] },
       { name: 'Compounded Semaglutide Flex-Dose', form: 'Injectable', pharmacy: 'Hallandale Pharmacy',
         programs: ['1mL-2.5mg', '2mL-5mg', '3mL-7.5mg', '3mL-15mg (5mg/mL)', '5mL-12.5mg', '10mL-25mg'] },
-      { name: 'Compounded Tirzepatide ODT', form: 'Tablets', pharmacy: 'Vios Compounding Pharmacy',
-        programs: ['3mg', '4mg', '5mg', '6mg', '7mg', '8mg', '10mg', '12mg'] },
+      { name: 'Compounded Tirzepatide ODT', form: 'Tablets', pharmacy: 'EpiqScripts',
+        programs: ['4mg (30 ct.)', '4mg (60 ct.)', '5mg (30 ct.)', '5mg (60 ct.)', '6mg (30 ct.)', '6mg (60 ct.)', '10mg (30 ct.)', '10mg (60 ct.)', '20mg (30 ct.)', '20mg (60 ct.)'] },
       { name: 'Compounded Semaglutide ODT', form: 'Tablets', pharmacy: 'Vios Compounding Pharmacy',
-        programs: ['2mg', '4mg', '6mg', '8mg', '10mg', '12mg'] }
+        programs: ['2mg (30 ct.)', '2mg (60 ct.)', '4mg (30 ct.)', '4mg (60 ct.)', '6mg (30 ct.)', '6mg (60 ct.)', '8mg (30 ct.)', '8mg (60 ct.)', '10mg (30 ct.)', '10mg (60 ct.)', '12mg (30 ct.)', '12mg (60 ct.)'] }
     ]},
     { group: 'Sermorelin', pharmacy: 'Hallandale Pharmacy', items: [
       { name: 'Sermorelin (injectable)', form: 'Injectable', tag: FRIDGE,
@@ -464,7 +464,7 @@ const CONFIG = {
     { label: HOLD_STATUS, bg: '#fdf1dc', fg: '#c62828' }
   ],
   requestedVia: ['Refill Form', 'Website', 'Owed Medication', 'Phone', 'Text', 'Email'],
-  pharmacies: ['Hallandale Pharmacy', 'Strive Pharmacy', 'Vios Compounding Pharmacy', 'The Chemist Shop', 'Wells Pharmacy', 'Striker Pharmacy'],
+  pharmacies: ['Hallandale Pharmacy', 'Strive Pharmacy', 'Vios Compounding Pharmacy', 'EpiqScripts', 'The Chemist Shop', 'Wells Pharmacy', 'Striker Pharmacy'],
   shippingMethods: ['FedEx', 'UPS cold-pack', 'FedEx cold-pack', 'USPS', 'Local courier'],
   signatureTypes: ['No signature', 'Direct signature', 'Indirect signature'],
   // fields a new product copies from the product above it
@@ -484,6 +484,8 @@ CONFIG.statusLabels = CONFIG.orderStatuses.map(s => s.label);
 
 // Prices supplied for the listed programs; unlisted programs remain manual.
 const PROGRAM_PRICES = {
+  'Compounded Tirzepatide ODT': { '4mg (30 ct.)': 199, '4mg (60 ct.)': 370, '5mg (30 ct.)': 229, '5mg (60 ct.)': 426, '6mg (30 ct.)': 249, '6mg (60 ct.)': 463, '10mg (30 ct.)': 299, '10mg (60 ct.)': 556, '20mg (30 ct.)': 399, '20mg (60 ct.)': 742 },
+  'Compounded Semaglutide ODT': { '2mg (30 ct.)': 199, '2mg (60 ct.)': 378, '4mg (30 ct.)': 279, '4mg (60 ct.)': 530, '6mg (30 ct.)': 349, '6mg (60 ct.)': 663, '8mg (30 ct.)': 479, '8mg (60 ct.)': 910, '10mg (30 ct.)': 549, '10mg (60 ct.)': 1043, '12mg (30 ct.)': 625, '12mg (60 ct.)': 1188 },
   'Compounded Tirzepatide/Glycine/B12': { '1mL-10mg': 179, '2mL-20mg': 349, '4mL-40mg': 599, '6mL-60mg': 799, '8mL-80mg': 949, '9mL-90mg': 1249, '12mL-120mg': 1399, '16mL-160mg': 1799 },
   'Compounded Tirzepatide Flex-Dose': { '1mL-10mg': 179, '2mL-20mg': 349, '3mL-30mg': 499, '4mL-40mg': 599, '4mL-60mg (15mg/mL)': 699, '5mL-50mg': 699, '6mL-60mg': 799, '10mL-100mg': 1299 },
   'Compounded Semaglutide/Glycine/B12': { '1mL-5mg': 249, '2mL-10mg': 449, '3mL-15mg': 699, '4mL-20mg': 749 },
