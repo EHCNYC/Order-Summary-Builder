@@ -67,7 +67,9 @@ button{font:inherit}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .span-3{grid-column:1/-1}
-@media (max-width:640px){.grid{grid-template-columns:1fr}.span-3{grid-column:auto}}
+.duration-field{grid-column:1}
+.comments-field{grid-column:span 2;align-self:end}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.span-3,.duration-field,.comments-field{grid-column:auto}}
 
 .field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 7px 3px}
 .field label .req{color:var(--danger)}
@@ -324,8 +326,10 @@ button{font:inherit}
       <div class="field"><label>Medication / Product <span class="req">*</span></label><select data-f="med" required></select></div>
       <div class="field"><label class="prog-label required-label">Program (mL / mg)</label><select data-f="program" required></select></div>
       <div class="field"><label class="required-label">Form</label><select data-f="type" required></select></div>
+      <div class="field"><label># of vials</label><select data-f="vialCount"><option value="">Select</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
       <div class="field admin-field"><label class="required-label">Administration</label><input data-f="admin" placeholder="e.g. 25 units, subcutaneous" required></div>
       <div class="field"><label class="required-label">Frequency</label><select data-f="freq" required></select></div>
+      <div class="field supplies-field"><label class="required-label">Supplies requested</label><select data-f="supplies" required></select></div>
       <div class="field wpm-field"><label class="required-label"># of units available</label>
         <div class="units-combo">
           <input data-f="weeksPerMl" type="text" role="combobox" aria-autocomplete="none" aria-haspopup="listbox" aria-expanded="false" placeholder="Select or type units" autocomplete="off" required disabled>
@@ -333,12 +337,11 @@ button{font:inherit}
           <div class="units-menu glass" role="listbox" aria-label="Units available" hidden></div>
         </div>
       </div>
-      <div class="field supplies-field"><label class="required-label">Supplies requested</label><select data-f="supplies" required></select></div>
       <div class="field"><label class="required-label">Medication Owed?</label><select data-f="medOwed" required></select></div>
-      <div class="field"><label><em>Approximate</em> Duration (as per your weekly dose)</label><input data-f="duration" class="calc" type="text" readonly placeholder="Calculated from dosing schedule"></div>
+      <div class="field duration-field"><label><em>Approximate</em> Duration (as per your weekly dose)</label><input data-f="duration" class="calc" type="text" readonly placeholder="Calculated from dosing schedule"></div>
       <!--<div class="field"><label>Vials (mL) being shipped</label><input data-f="ship" type="number" min="0" placeholder="e.g. 1"></div>
       <div class="field"><label>#mLs OWED</label><input data-f="owed" type="number" min="0" placeholder="0"></div>-->
-      <div class="field span-3"><label>Comments<span class="req" hidden aria-hidden="true">*</span></label><input data-f="comments" placeholder="N/A"></div>
+      <div class="field comments-field"><label>Comments<span class="req" hidden aria-hidden="true">*</span></label><input data-f="comments" placeholder="N/A"></div>
       <div class="field span-3 owed-field" hidden><label style="color: purple;">Owed Medication</label><input data-f="owedMed" placeholder="Describe the medication owed"></div>
       <div class="field first-shipment-field" hidden><label>#mL's - 1st shipment</label><input data-f="firstShipmentMl" type="number" min="0" step="any" placeholder="e.g. 2"><textarea data-f="shippingSchedule" rows="3" placeholder="Enter the shipping schedule" hidden></textarea></div>
     </div>
@@ -394,9 +397,9 @@ const CONFIG = {
       { name: 'Compounded Tirzepatide Flex-Dose Forte', form: 'Injectable', programs: ['4mL-60mg'] },
       { name: 'Compounded Semaglutide Flex-Dose', form: 'Injectable', pharmacy: 'Hallandale Pharmacy',
         programs: ['1mL-2.5mg', '2mL-5mg', '3mL-7.5mg', '3mL-15mg (5mg/mL)', '5mL-12.5mg', '10mL-25mg'] },
-      { name: 'Compounded Tirzepatide ODT', form: 'Tablets', pharmacy: 'EpiqScripts',
+      { name: 'Compounded Tirzepatide ODT', form: 'Tablets', tag: 'Store in a cool, dry place away from heat & moisture.', pharmacy: 'EpiqScripts',
         programs: ['4mg (30 ct.)', '4mg (60 ct.)', '5mg (30 ct.)', '5mg (60 ct.)', '6mg (30 ct.)', '6mg (60 ct.)', '10mg (30 ct.)', '10mg (60 ct.)', '20mg (30 ct.)', '20mg (60 ct.)'] },
-      { name: 'Compounded Semaglutide ODT', form: 'Tablets', pharmacy: 'Vios Compounding Pharmacy',
+      { name: 'Compounded Semaglutide ODT', form: 'Tablets', tag: 'Store in a cool, dry place away from heat & moisture.', pharmacy: 'Vios Compounding Pharmacy',
         programs: ['2mg (30 ct.)', '2mg (60 ct.)', '4mg (30 ct.)', '4mg (60 ct.)', '6mg (30 ct.)', '6mg (60 ct.)', '8mg (30 ct.)', '8mg (60 ct.)', '10mg (30 ct.)', '10mg (60 ct.)', '12mg (30 ct.)', '12mg (60 ct.)'] }
     ]},
     { group: 'Sermorelin', pharmacy: 'Hallandale Pharmacy', items: [
@@ -1093,6 +1096,7 @@ function itemCard(it) {
     [shipmentLabel(it.shipments), it.medOwed === 'Yes' ? (Number(it.shipments) >= 2 ? (it.shippingSchedule || '—') : (it.firstShipmentMl ? `${it.firstShipmentMl} mL` : '—')) : '', true, '#67417c'],
     ['Units available', inj ? it.weeksPerMl : ''],
     ['Supplies requested', it.supplies],
+    ['# of vials', it.vialCount],
     // row 2: Administration | Frequency | No. of shipments
     ['Administration', it.admin],
     ['Frequency', it.freq]
